@@ -38,6 +38,12 @@
     --adm-erreur: #B42318;
     --adm-erreur-doux: #FEF1EF;
 
+    // Boutons d'action (voir .adm-bouton--renommer / --supprimer).
+    --adm-renommer: #1F5FA6;
+    --adm-renommer-doux: #EEF5FC;
+    --adm-renommer-bord: #B7D0EC;
+    --adm-supprimer-bord: #F1B8B0;
+
     --adm-police: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
     --adm-mono: ui-monospace, SFMono-Regular, Consolas, "Liberation Mono", monospace;
 
@@ -298,6 +304,30 @@ body.adm {
         &:hover {
             background: var(--adm-surface-alt);
             border-color: var(--adm-muet);
+        }
+    }
+
+    // Code couleur des actions, le même sur tous les écrans :
+    // renommer en bleu, supprimer en rouge.
+    &--renommer {
+        border-color: var(--adm-renommer-bord);
+        background: var(--adm-renommer-doux);
+        color: var(--adm-renommer) !important;
+
+        &:hover {
+            border-color: var(--adm-renommer);
+            background: #DCEAF9;
+        }
+    }
+
+    &--supprimer {
+        border-color: var(--adm-supprimer-bord);
+        background: var(--adm-erreur-doux);
+        color: var(--adm-erreur) !important;
+
+        &:hover {
+            border-color: var(--adm-erreur);
+            background: #FDE3DF;
         }
     }
 
@@ -970,6 +1000,16 @@ body.adm {
     max-width: 640px;
 }
 
+// Tableau de peu de colonnes (domaines…) : pas de largeur minimale, et le
+// texte centré sur la hauteur des boutons d'action.
+.adm-table--courte {
+    min-width: 0;
+
+    td {
+        vertical-align: middle;
+    }
+}
+
 // Filtres d'une liste : onglets de statut et recherche.
 .adm-onglets {
     display: flex;
@@ -1387,10 +1427,11 @@ body.adm {
     border-color: var(--adm-erreur);
 }
 
-// Plusieurs boutons dans la dernière colonne d'un tableau.
+// Plusieurs boutons dans la dernière colonne d'un tableau. Alignés à gauche :
+// un bouton absent sur une ligne ne décale pas les autres.
 .adm-table__actions {
     display: flex;
-    justify-content: flex-end;
+    justify-content: flex-start;
     gap: 6px;
 
     form {

@@ -32,7 +32,7 @@
             <p class="adm-vide">Aucun domaine pour l'instant.</p>
         {% else %}
             <div class="adm-table-zone">
-                <table class="adm-table">
+                <table class="adm-table adm-table--courte">
                     <thead>
                         <tr>
                             <th scope="col">Domaine</th>
@@ -56,23 +56,19 @@
                                 <td class="adm-table__action">
                                     <div class="adm-table__actions">
                                         <a href="{{ path('app_admin_domaine_modifier', { id: domaine.id }) }}"
-                                           class="adm-bouton adm-bouton--discret">
+                                           class="adm-bouton adm-bouton--renommer">
                                             Renommer<span class="adm-sr"> {{ domaine.nom }}</span>
                                         </a>
+                                        {# Un domaine porté par une formation ne se supprime pas : pas de bouton. #}
                                         {% if ligne.formations == 0 %}
                                             <form method="post"
                                                   action="{{ path('app_admin_domaine_supprimer', { id: domaine.id }) }}">
                                                 <input type="hidden" name="_csrf_token" value="{{ csrf_token('submit') }}"
                                                        data-controller="csrf-protection">
-                                                <button type="submit" class="adm-bouton adm-bouton--discret">
+                                                <button type="submit" class="adm-bouton adm-bouton--supprimer">
                                                     Supprimer<span class="adm-sr"> {{ domaine.nom }}</span>
                                                 </button>
                                             </form>
-                                        {% else %}
-                                            <button type="button" class="adm-bouton adm-bouton--discret" disabled
-                                                    title="Utilisé par {{ ligne.formations }} formation{{ ligne.formations > 1 ? 's' }} : changez-le d'abord sur {{ ligne.formations > 1 ? 'chacune' : 'elle' }}.">
-                                                Supprimer<span class="adm-sr"> {{ domaine.nom }} (impossible : domaine utilisé)</span>
-                                            </button>
                                         {% endif %}
                                     </div>
                                 </td>
