@@ -13,20 +13,20 @@
 {% block contenu %}
 
     <section class="adm-carte">
+        <header class="adm-carte__tete"><h2>Nouveau domaine</h2></header>
+        {{ form_start(form, { attr: { class: 'adm-carte__corps adm-formulaire-court', novalidate: 'novalidate' } }) }}
+            {{ form_row(form.nom) }}
+            <div class="adm-formulaire-court__boutons">
+                <button type="submit" class="adm-bouton adm-bouton--principal">Enregistrer</button>
+            </div>
+        {{ form_end(form) }}
+    </section>
+
+    <section class="adm-carte">
         <header class="adm-carte__tete">
             <h2>Liste des domaines</h2>
             <span class="adm-carte__compte">{{ lignes|length }}</span>
         </header>
-
-        {# Ajout rapide : un nom, un bouton. #}
-        {{ form_start(form, { attr: { class: 'adm-ajout adm-ajout--domaine', novalidate: 'novalidate' } }) }}
-            {{ form_label(form.nom, null, { label_attr: { class: 'adm-sr' } }) }}
-            {{ form_widget(form.nom, { attr: { placeholder: 'Nouveau domaine…', 'aria-invalid': form.nom.vars.valid ? 'false' : 'true' } }) }}
-            <button type="submit" class="adm-bouton adm-bouton--principal">Ajouter</button>
-            {% for erreur in form.nom.vars.errors %}
-                <p class="adm-champ__erreur adm-ajout__erreur" role="alert">{{ erreur.message }}</p>
-            {% endfor %}
-        {{ form_end(form) }}
 
         {% if lignes is empty %}
             <p class="adm-vide">Aucun domaine pour l'instant.</p>

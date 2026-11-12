@@ -7,7 +7,6 @@
 {% form_theme form with 'admin/_form_theme.html.twig' only %}
 
 {% set creation = fiche.id is null %}
-{% set retour = creation ? path(route) : path(route ~ '_voir', { id: fiche.id }) %}
 
 {% block title %}{{ creation ? libelles.nouveau : libelles.modifier }}{% endblock %}
 
@@ -47,7 +46,6 @@
             {{ form_row(form.motif) }}
         {% endif %}
         <div class="adm-fiche__boutons">
-            <a href="{{ retour }}" class="adm-bouton adm-bouton--discret">Annuler</a>
             <button type="submit" class="adm-bouton adm-bouton--principal">
                 {{ creation ? 'Créer' : 'Enregistrer' }}
             </button>

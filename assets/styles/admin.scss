@@ -1417,14 +1417,17 @@ body.adm {
     }
 }
 
-// Ajout d'un domaine : le message d'erreur passe sous le champ.
-.adm-ajout__erreur {
-    flex-basis: 100%;
-    margin: 0;
-}
+// Formulaire d'un ou deux champs dans une carte (ajout, renommage d'un
+// domaine) : pas de bouton Annuler, « Enregistrer » sous les champs, à gauche.
+.adm-formulaire-court {
+    display: grid;
+    gap: 14px;
+    max-width: 480px;
 
-.adm-ajout input[aria-invalid="true"] {
-    border-color: var(--adm-erreur);
+    &__boutons {
+        display: flex;
+        gap: 8px;
+    }
 }
 
 // Plusieurs boutons dans la dernière colonne d'un tableau. Alignés à gauche :
