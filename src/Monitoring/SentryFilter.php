@@ -8,10 +8,13 @@ use Sentry\Event;
 use Sentry\EventHint;
 use Symfony\Component\Console\Exception\CommandNotFoundException;
 use Symfony\Component\HttpKernel\Exception\HttpExceptionInterface;
+use Symfony\Component\Messenger\Exception\TransportException;
 
 /**
  * Filtre appliqué avant chaque envoi d'événement à Sentry (option `before_send`).
  * Renvoyer null annule l'envoi.
+ *
+ * Version : v5
  */
 final class SentryFilter
 {
@@ -53,6 +56,24 @@ final class SentryFilter
             // Dépréciations PHP : à traiter lors des montées de version, pas en alerte de prod.
             if ($exception instanceof \ErrorException
                 && in_array($exception->getSeverity(), [E_DEPRECATED, E_USER_DEPRECATED], true)
+            ) {
+                return null;
+            }
+
+            // Requêtes de scanners avec trop de paramètres ou trop d'imbrication
+            // (max_input_vars / max_input_nesting_level) : PHP tronque, l'application n'y est pour rien.
+            if ($exception instanceof \ErrorException
+                && str_contains($message, 'parse_str()')
+                && str_contains($message, 'exceeded')
+            ) {
+                return null;
+            }
+
+            // Coupure MySQL passagère vue par le worker Messenger, relancé chaque minute.
+            // Une panne durable de la base reste détectée par UptimeRobot (/health fait un SELECT 1).
+            // instanceof ne plante pas si Messenger n'est pas installé.
+            if ($exception instanceof TransportException
+                && str_contains($message, 'MySQL server has gone away')
             ) {
                 return null;
             }
