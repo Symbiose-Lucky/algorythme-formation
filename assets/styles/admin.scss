@@ -43,6 +43,9 @@
     --adm-renommer-doux: #EEF5FC;
     --adm-renommer-bord: #B7D0EC;
     --adm-supprimer-bord: #F1B8B0;
+    // Vert des ajouts : blanc dessus contraste à 5,1:1 (AA).
+    --adm-ajouter: #2E7D32;
+    --adm-ajouter-survol: #1B5E20;
 
     --adm-police: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
     --adm-mono: ui-monospace, SFMono-Regular, Consolas, "Liberation Mono", monospace;
@@ -308,7 +311,33 @@ body.adm {
     }
 
     // Code couleur des actions, le même sur tous les écrans :
-    // renommer en bleu, supprimer en rouge.
+    // ajouter en vert, modifier dans la couleur de l'admin, renommer en bleu,
+    // supprimer en rouge.
+    &--ajouter {
+        background: var(--adm-ajouter);
+        color: #fff !important;
+
+        &::before {
+            content: '+';
+            font-size: 15px;
+            font-weight: 600;
+            line-height: 1;
+        }
+
+        &:hover {
+            background: var(--adm-ajouter-survol);
+        }
+    }
+
+    &--modifier {
+        background: var(--adm-accent);
+        color: #fff !important;
+
+        &:hover {
+            background: var(--adm-accent-survol);
+        }
+    }
+
     &--renommer {
         border-color: var(--adm-renommer-bord);
         background: var(--adm-renommer-doux);
@@ -753,6 +782,43 @@ body.adm {
 
 .adm-carte__corps {
     padding: 18px;
+}
+
+// Carte repliable (<details>) : l'en-tête se clique, un chevron dit l'état.
+.adm-carte--pliable {
+    > summary {
+        cursor: pointer;
+        list-style: none;
+        user-select: none;
+
+        &::-webkit-details-marker {
+            display: none;
+        }
+
+        &::after {
+            content: '';
+            width: 8px;
+            height: 8px;
+            margin-left: auto;
+            border-right: 2px solid currentColor;
+            border-bottom: 2px solid currentColor;
+            transform: rotate(45deg);
+            transition: transform .15s;
+            opacity: .6;
+        }
+
+        &:hover h2 {
+            text-decoration: underline;
+        }
+    }
+
+    &:not([open]) > summary {
+        border-bottom: 0;
+    }
+
+    &[open] > summary::after {
+        transform: rotate(-135deg);
+    }
 }
 
 // Deux colonnes ; __large occupe toute la largeur.

@@ -1,8 +1,10 @@
 {# Carte « Documents » de la fiche d'un objet (session, formation,
    formateur, client, participant). Rendue par DocumentController::carte :
-   {{ render(controller('App\\Controller\\Admin\\DocumentController::carte', { type: 'session', id: session.id })) }} #}
-<section class="adm-carte" id="documents">
-    <header class="adm-carte__tete">
+   {{ render(controller('App\\Controller\\Admin\\DocumentController::carte', { type: 'session', id: session.id })) }}
+   Avec « plie: true », la carte est repliée et s'ouvre d'un clic. #}
+{% set balise = plie ? 'details' : 'section' %}
+<{{ balise }} class="adm-carte{{ plie ? ' adm-carte--pliable' }}" id="documents">
+    <{{ plie ? 'summary' : 'header' }} class="adm-carte__tete">
         <h2>Documents</h2>
         <p class="adm-carte__compte">{{ documents|length }}</p>
         {% if type == 'session' %}
@@ -10,7 +12,7 @@
                 Générer un document
             </a>
         {% endif %}
-    </header>
+    </{{ plie ? 'summary' : 'header' }}>
 
     <form method="post" action="{{ path('app_admin_document_deposer') }}" enctype="multipart/form-data" class="adm-ajout">
         <input type="hidden" name="_csrf_token" value="{{ csrf_token('submit') }}" data-controller="csrf-protection">
@@ -31,7 +33,7 @@
         <label for="nom-{{ type }}" class="adm-sr">Nom du document</label>
         <input type="text" id="nom-{{ type }}" name="nom" maxlength="200" placeholder="Nom (par défaut, celui du fichier)">
 
-        <button type="submit" class="adm-bouton adm-bouton--principal">Déposer</button>
+        <button type="submit" class="adm-bouton adm-bouton--ajouter">Déposer</button>
     </form>
 
     {% if documents is empty %}
@@ -67,4 +69,4 @@
             </table>
         </div>
     {% endif %}
-</section>
+</{{ balise }}>

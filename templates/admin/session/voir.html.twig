@@ -18,7 +18,7 @@
 
 {% block actions %}
     <a href="{{ path('app_admin_session_modifier', { id: session.id }) }}"
-       class="adm-bouton adm-bouton--principal">Modifier</a>
+       class="adm-bouton adm-bouton--modifier">Modifier</a>
 {% endblock %}
 
 {% block contenu %}
@@ -134,7 +134,7 @@
             </p>
             {% if session.estOuverte %}
                 <a href="{{ path('app_admin_participant_nouveau', { session: session.id }|merge(session.client ? { client: session.client.id } : {})) }}"
-                   class="adm-bouton adm-bouton--discret">Nouveau participant</a>
+                   class="adm-bouton adm-bouton--ajouter">Nouveau participant</a>
             {% endif %}
         </header>
 
@@ -151,7 +151,7 @@
                         </option>
                     {% endfor %}
                 </select>
-                <button type="submit" class="adm-bouton adm-bouton--principal">Inscrire</button>
+                <button type="submit" class="adm-bouton adm-bouton--ajouter">Inscrire</button>
             </form>
         {% endif %}
 

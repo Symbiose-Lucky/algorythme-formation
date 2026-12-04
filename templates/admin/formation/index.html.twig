@@ -11,7 +11,7 @@
 {% endblock %}
 
 {% block actions %}
-    <a href="{{ path('app_admin_formation_nouvelle') }}" class="adm-bouton adm-bouton--principal">
+    <a href="{{ path('app_admin_formation_nouvelle') }}" class="adm-bouton adm-bouton--ajouter">
         Nouvelle formation
     </a>
 {% endblock %}
@@ -67,6 +67,7 @@
                             <th scope="col" class="adm-table__nombre">Intra HT</th>
                             <th scope="col">Statut</th>
                             <th scope="col">Modifiée le</th>
+                            <th scope="col"><span class="adm-sr">Actions</span></th>
                         </tr>
                     </thead>
                     <tbody>
@@ -91,6 +92,12 @@
                                 <td class="adm-table__date">
                                     {{ formation.modifieLe|date('d/m/Y', 'Europe/Paris') }}
                                     <span>version {{ formation.version }}</span>
+                                </td>
+                                <td class="adm-table__action">
+                                    <a href="{{ path('app_admin_formation_modifier', { id: formation.id }) }}"
+                                       class="adm-bouton adm-bouton--modifier">
+                                        Modifier<span class="adm-sr"> {{ formation.nom }}</span>
+                                    </a>
                                 </td>
                             </tr>
                         {% endfor %}

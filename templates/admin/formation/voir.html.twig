@@ -20,7 +20,7 @@
 
 {% block actions %}
     <a href="{{ path('app_admin_formation_modifier', { id: formation.id }) }}"
-       class="adm-bouton adm-bouton--principal">Modifier</a>
+       class="adm-bouton adm-bouton--modifier">Modifier</a>
 {% endblock %}
 
 {# Un texte long de la fiche, ou un tiret s'il est vide. #}
@@ -62,39 +62,13 @@
         </div>
     </section>
 
-    <section class="adm-carte">
-        <header class="adm-carte__tete"><h2>Programme</h2></header>
-        <div class="adm-carte__corps adm-grille">
-            <div class="adm-grille__large">{{ _self.texte('Accroche', formation.accroche) }}</div>
-            <div class="adm-grille__large">{{ _self.texte('Objectifs', formation.objectifs) }}</div>
-            {{ _self.texte('Public visé', formation.publicVise) }}
-            {{ _self.texte('Prérequis', formation.prerequis) }}
-            <div class="adm-grille__large">{{ _self.texte('Programme', formation.programme) }}</div>
-            <div class="adm-grille__large">{{ _self.texte('Ce que ça change, concrètement', formation.ceQuiChange) }}</div>
-        </div>
-    </section>
-
-    <section class="adm-carte">
-        <header class="adm-carte__tete"><h2>Modalités</h2></header>
-        <div class="adm-carte__corps adm-grille">
-            {{ _self.texte('Méthodes pédagogiques', formation.methodes) }}
-            {{ _self.texte('Moyens et supports', formation.moyens) }}
-            {{ _self.texte("Modalités d'évaluation et de suivi", formation.evaluation) }}
-            {{ _self.texte("Modalités et délais d'accès", formation.acces) }}
-            {{ _self.texte('Accessibilité aux personnes en situation de handicap', formation.accessibilite) }}
-            {{ _self.texte('Profil des formateurs', formation.profilFormateurs) }}
-            {{ _self.texte('Lieu', formation.lieu) }}
-            {{ _self.texte('Adresse de la page', formation.slug) }}
-        </div>
-    </section>
-
     <section class="adm-carte" id="sessions">
         <header class="adm-carte__tete">
             <h2>Sessions</h2>
             <p class="adm-carte__compte">{{ sessions|length }} session{{ sessions|length > 1 ? 's' }}</p>
             {% if formation.statut.value != 'archivee' %}
                 <a href="{{ path('app_admin_session_nouvelle', { formation: formation.id }) }}"
-                   class="adm-bouton adm-bouton--discret">Planifier une session</a>
+                   class="adm-bouton adm-bouton--ajouter">Planifier une session</a>
             {% endif %}
         </header>
         {% if sessions is empty %}
@@ -130,15 +104,42 @@
         {% endif %}
     </section>
 
-    {{ render(controller('App\\Controller\\Admin\\DocumentController::carte', { type: 'formation', id: formation.id })) }}
+    {{ render(controller('App\\Controller\\Admin\\DocumentController::carte', { type: 'formation', id: formation.id, plie: true })) }}
 
-    <section class="adm-carte" id="historique">
-        <header class="adm-carte__tete">
+    {# Programme, modalités et historique, pliés par défaut : on les déplie au besoin. #}
+    <details class="adm-carte adm-carte--pliable" id="programme">
+        <summary class="adm-carte__tete"><h2>Programme</h2></summary>
+        <div class="adm-carte__corps adm-grille">
+            <div class="adm-grille__large">{{ _self.texte('Accroche', formation.accroche) }}</div>
+            <div class="adm-grille__large">{{ _self.texte('Objectifs', formation.objectifs) }}</div>
+            {{ _self.texte('Public visé', formation.publicVise) }}
+            {{ _self.texte('Prérequis', formation.prerequis) }}
+            <div class="adm-grille__large">{{ _self.texte('Programme', formation.programme) }}</div>
+            <div class="adm-grille__large">{{ _self.texte('Ce que ça change, concrètement', formation.ceQuiChange) }}</div>
+        </div>
+    </details>
+
+    <details class="adm-carte adm-carte--pliable" id="modalites">
+        <summary class="adm-carte__tete"><h2>Modalités</h2></summary>
+        <div class="adm-carte__corps adm-grille">
+            {{ _self.texte('Méthodes pédagogiques', formation.methodes) }}
+            {{ _self.texte('Moyens et supports', formation.moyens) }}
+            {{ _self.texte("Modalités d'évaluation et de suivi", formation.evaluation) }}
+            {{ _self.texte("Modalités et délais d'accès", formation.acces) }}
+            {{ _self.texte('Accessibilité aux personnes en situation de handicap', formation.accessibilite) }}
+            {{ _self.texte('Profil des formateurs', formation.profilFormateurs) }}
+            {{ _self.texte('Lieu', formation.lieu) }}
+            {{ _self.texte('Adresse de la page', formation.slug) }}
+        </div>
+    </details>
+
+    <details class="adm-carte adm-carte--pliable" id="historique">
+        <summary class="adm-carte__tete">
             <h2>Historique</h2>
             <p class="adm-carte__compte">
                 {{ versions|length }} version{{ versions|length > 1 ? 's' }} · créée le {{ formation.creeLe|date('d/m/Y', 'Europe/Paris') }}
             </p>
-        </header>
+        </summary>
         <div class="adm-table-zone">
             <table class="adm-table">
                 <thead>
@@ -176,6 +177,6 @@
                 </tbody>
             </table>
         </div>
-    </section>
+    </details>
 
 {% endblock %}

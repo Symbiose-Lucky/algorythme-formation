@@ -40,13 +40,14 @@ class DocumentController extends AbstractController
      * La carte « Documents » de la fiche d'un objet. Appelée depuis les
      * gabarits par `render(controller(...))` : elle n'a pas de route.
      */
-    public function carte(string $type, int $id, DocumentRepository $depot): Response
+    public function carte(string $type, int $id, DocumentRepository $depot, bool $plie = false): Response
     {
         return $this->render('admin/document/_carte.html.twig', [
             'type' => $type,
             'id' => $id,
             'documents' => $depot->de($type, $id),
             'categories' => CategorieDocument::cases(),
+            'plie' => $plie,
         ]);
     }
 
