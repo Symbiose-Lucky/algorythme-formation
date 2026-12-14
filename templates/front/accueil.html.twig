@@ -257,6 +257,16 @@
                                 </label>
                             </div>
 
+                            {# Case « Je ne suis pas un robot » : rendue par le contrôleur
+                               `robot` (reCAPTCHA v2). Absente tant que les clés ne sont pas
+                               configurées. #}
+                            {% if cleRobot %}
+                                <div class="quiz__robot">
+                                    <div data-controller="robot" data-robot-cle-value="{{ cleRobot }}"></div>
+                                    <span class="af-field__hint" data-quiz-hint="robot"></span>
+                                </div>
+                            {% endif %}
+
                             <button type="submit" class="af-btn af-btn--primary">
                                 Être rappelé pour un appel de cadrage de 30 minutes
                             </button>

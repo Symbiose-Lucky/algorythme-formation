@@ -301,6 +301,10 @@
             margin-bottom: $space-5;
         }
 
+        &__robot {
+            margin-bottom: $space-5;
+        }
+
         // Retour du serveur après l'envoi : confirmation, ou panne d'envoi.
         &__sent {
             margin-top: $space-5;

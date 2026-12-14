@@ -11,6 +11,15 @@ import { Controller } from '@hotwired/stimulus';
  * <div data-controller="robot" data-robot-cle-value="…clé de site…"></div>
  */
 
+/** Remet à zéro la case contenue dans `racine`, s'il y en a une. */
+export function reinitialiserRobot(racine) {
+    const widget = racine.querySelector('[data-robot-widget]');
+
+    if (widget && window.grecaptcha?.reset) {
+        window.grecaptcha.reset(Number(widget.dataset.robotWidget));
+    }
+}
+
 const URL_SCRIPT = 'https://www.google.com/recaptcha/api.js?onload=robotPret&render=explicit&hl=fr';
 
 let chargement = null;
@@ -43,7 +52,9 @@ export default class extends Controller {
 
         chargerScript().then(() => {
             if (this.element.isConnected) {
-                window.grecaptcha.render(this.element, { sitekey: this.cleValue });
+                // L'identifiant permet à un formulaire envoyé en fetch de
+                // remettre la case à zéro : un jeton ne sert qu'une fois.
+                this.element.dataset.robotWidget = window.grecaptcha.render(this.element, { sitekey: this.cleValue });
             }
         });
     }

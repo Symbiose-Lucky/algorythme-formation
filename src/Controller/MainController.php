@@ -8,6 +8,7 @@ use App\Service\CatalogueFormations;
 use App\Service\Indicateurs;
 use App\Service\MailService;
 use App\Service\QuotaOrientation;
+use App\Service\VerificationRobot;
 use Doctrine\DBAL\Connection;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\JsonResponse;
@@ -84,10 +85,13 @@ class MainController extends AbstractController
     ];
 
     #[Route('/main', name: 'app_main')]
-    public function index(Request $request, QuotaOrientation $quota): Response
+    public function index(Request $request, QuotaOrientation $quota, VerificationRobot $robot): Response
     {
         return $this->render('front/accueil.html.twig', [
             'questions' => self::QUESTIONS_CADRAGE,
+            // Case « Je ne suis pas un robot » du formulaire de rappel :
+            // absente tant que les clés reCAPTCHA ne sont pas configurées.
+            'cleRobot' => $robot->estConfigure() ? $robot->cleSite() : '',
             // Quand le quota horaire d'analyses est épuisé, le champ de
             // besoin n'est pas affiché : mieux vaut ne rien proposer que
             // de faire saisir un texte pour le refuser ensuite.
@@ -106,7 +110,11 @@ class MainController extends AbstractController
      * Demande de rappel envoyée par le quiz de cadrage (fetch, réponse JSON).
      */
     #[Route('/demande-de-rappel', name: 'app_demande_rappel', methods: ['POST'])]
-    public function demandeRappel(Request $request, MailService $mailService): JsonResponse
+    public function demandeRappel(
+        Request           $request,
+        MailService       $mailService,
+        VerificationRobot $robot,
+    ): JsonResponse
     {
         if (!$this->isCsrfTokenValid('rappel', (string)$request->request->get('_csrf_token'))) {
             return new JsonResponse(
@@ -123,6 +131,11 @@ class MainController extends AbstractController
         ];
 
         $erreurs = $this->validerDemandeRappel($contact);
+
+        if ($robot->estConfigure()
+            && !$robot->verifier((string)$request->request->get(VerificationRobot::CHAMP), $request->getClientIp())) {
+            $erreurs['robot'] = 'Cochez la case « Je ne suis pas un robot ».';
+        }
 
         if ($erreurs) {
             return new JsonResponse(['errors' => $erreurs], Response::HTTP_UNPROCESSABLE_ENTITY);

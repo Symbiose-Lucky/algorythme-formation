@@ -1,4 +1,5 @@
 import { Controller } from '@hotwired/stimulus';
+import { reinitialiserRobot } from './robot_controller.js';
 
 /*
  * Quiz de cadrage de la page d'accueil : quatre questions, un
@@ -54,6 +55,7 @@ export default class extends Controller {
         this.hideMessage();
         this.formTarget.hidden = false;
         this.formTarget.reset();
+        reinitialiserRobot(this.formTarget);
         this.clearHints();
         this.render(true);
     }
@@ -88,6 +90,12 @@ export default class extends Controller {
             });
 
             const payload = await response.json().catch(() => ({}));
+
+            // Refusée, la demande a consommé le jeton de la case robot :
+            // le visiteur doit la recocher avant de renvoyer.
+            if (!response.ok) {
+                reinitialiserRobot(this.formTarget);
+            }
 
             if (response.ok) {
                 this.formTarget.hidden = true;
@@ -179,6 +187,12 @@ export default class extends Controller {
 
         if (values.tel.replace(/\D/g, '').length < 10) {
             errors.tel = 'Indiquez un numéro à 10 chiffres pour être rappelé.';
+        }
+
+        // Case « Je ne suis pas un robot », quand elle est affichée.
+        const robot = this.formTarget.elements['g-recaptcha-response'];
+        if (robot && !robot.value) {
+            errors.robot = 'Cochez la case « Je ne suis pas un robot ».';
         }
 
         return errors;
